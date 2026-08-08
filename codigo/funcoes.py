@@ -1,22 +1,35 @@
 import sqlite3
 from codigo.banco import conectar
+from email_validator import validate_email, EmailNotValidError
+
 def cadastrar(nome, email):
     conn = conectar()
     cursor = conn.cursor()
 
     try:
+        email = verificar_email(email)
+
         cursor.execute(
             "INSERT INTO usuarios (nome, email) VALUES (?, ?)",
             (nome, email)
         )
+
         conn.commit()
         return "Usuário cadastrado com sucesso!"
+
     except sqlite3.IntegrityError:
         return "Email já cadastrado!"
+
+    except EmailNotValidError as e:
+        return f"Email inválido: {e}"
+
     finally:
         conn.close()
 
 
+def verificar_email(email):
+    emailinfo = validate_email(email,check_deliverability=True)
+    return emailinfo.normalized
 def listar():
     conn = conectar()
     cursor = conn.cursor()
